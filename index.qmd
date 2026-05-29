@@ -1,0 +1,888 @@
+---
+title: "ESTADISTICA INFERENCIAL"  # Título principal del documento
+subtitle: "TALLER 3"  # Subtítulo del documento
+date: today  # Fecha actual en formato español
+author:  # Información sobre los autores
+  - name: Karen Tatiana Correa<br>Nury Tatiana Diaz<br>Luis Fernando Devia  # Nombres de los autores, separados por <br> para salto de línea en HTML
+    affiliation: "Escuela Superior De Administracion Publica"  # Afiliación de los autores (nombre de la universidad)
+    affiliation-url: "https://www.esap.edu.co/"  # URL que lleva a la página web de la universidad
+lang: es  # Idioma del documento, en este caso en español
+title-block-banner: "#3975c4"
+format:
+  html:  # Formato de salida en HTML
+    page-layout: full  # Configura el diseño de la página para usar el ancho completo
+    fontsize: 16pt  # Tamaño de la fuente del documento (16 puntos)
+    toc: true  # Activa la tabla de contenido
+    toc-location: right  # Ubicación de la tabla de contenido (a la izquierda)
+    number-sections: true  # Activa la numeración de las secciones
+    code-fold: true  # Permite ocultar el código, mostrando solo un resumen con "Ver código"
+    code-summary: "Ver código"  # El texto mostrado para los resúmenes de código oculto
+    html-math-method: katex  # Usa Katex para representar las fórmulas matemáticas en HTML
+    smooth-scroll: true  # Activa el desplazamiento suave al navegar por la página
+    link-external-icon: true  # Muestra un ícono en los enlaces externos
+    link-external-newwindow: true  # Los enlaces externos se abren en una nueva ventana
+    citations-hover: true  # Activa el efecto hover (desplegar) en las citas
+    footnotes-hover: true  # Activa el efecto hover (desplegar) en las notas al pie
+    theme: "dark"  # Opción de tema alternativo con mayor contraste
+    highlight-style: "Monokai"  # Resaltado de código con contraste
+    code-overflow: "scroll"  # Controla desbordamiento de código en pantallas pequeñas
+    favicon: "favicon.ico"  # Favicon para el sitio web
+    background-color: "#EDA698"  # Fondo azul baby para todo el documento
+    text-align: justify  # Alineación justificada para el texto
+    color: "#333333"  # Color del texto (gris oscuro para mejorar la legibilidad)
+    link-color: "#3892f8"  # Color de los enlaces (azul)
+    heading-color: "#3892f8"  # Color de los encabezados (azul)
+editor: visual  # Usa el editor visual para la creación del documento en RStudio
+knitr:
+  opts_chunk:  # Opciones predeterminadas para los bloques de código (chunks) de R
+    message: false  # Mostrar mensajes generados por el código
+    warning: false  # Mostrar advertencias si es necesario
+    fig.align: "center"  # Alinea las figuras generadas al centro
+    fig.width: 6  # Ajusta el tamaño de las figuras a 6 unidades
+    fig.height: 6  # Ajusta la altura de las figuras a 6 unidades
+    out.width: "70%"  # Asegura que las figuras se adapten al 70% del ancho disponible
+---
+
+```{=html}
+<div style="position: absolute; top: 10px; right: 10px;">
+  <img src="Logo Esap.png" alt="Logo Esap" style="width: 230px; height: auto;">
+</div>
+```
+
+```{=html}
+<style type="text/css">
+  body {
+    font-size: 130%;
+    text-align: justify;
+  }
+</style>
+```
+
+```{r}
+# Verificar, instalar y activar el paquete "tidyverse"
+if (!require(tidyverse)) {
+  install.packages("tidyverse")
+}
+library(tidyverse)
+
+# Verificar, instalar y activar el paquete "kableExtra"
+if (!require(kableExtra)) {
+  install.packages("kableExtra")
+}
+library(kableExtra)
+
+# Verificar, instalar y activar el paquete "readxl"
+if (!require(readxl)) {
+  install.packages("readxl")
+}
+library(readxl)
+
+```
+
+
+# .Media con varianza conocida
+
+**Ejercicio:**
+
+En una alcaldía municipal, se analiza el tiempo promedio (en minutos) que tardan los ciudadanos en ser atendidos en ventanilla única. Se sabe que la **varianza poblacional es de 36 minutos²**.
+
+Se toma una muestra de **64 ciudadanos** y se obtiene un tiempo promedio de atención de **42 minutos**.
+
+Calcule el **intervalo de confianza al 95%** para el tiempo promedio de atención.
+
+**Fórmula:**
+$$[
+\bar{x} \pm z_{\alpha/2} \frac{\sigma}{\sqrt{n}}
+]$$
+```{r}
+# Datos
+media_muestral <- 42
+sigma <- 6
+n <- 64
+alpha <- 0.05
+
+# Valor crítico Z
+z <- qnorm(1 - alpha/2)
+
+# Intervalo de confianza
+li <- media_muestral - z * (sigma / sqrt(n))
+ls <- media_muestral + z * (sigma / sqrt(n))
+
+# Resultado
+cat("Intervalo de confianza (95%): [", li, ",", ls, "]\n")
+```
+
+**Resultado esperado (aprox):**
+Intervalo: **[40.53 , 43.47]**
+
+**Interpretación:**
+Con un 95% de confianza, el tiempo promedio real de atención en la alcaldía se encuentra entre **40.53 y 43.47 minutos**.
+
+**Grafica**
+
+```{r}
+# -----------------------------
+# Datos del ejercicio
+# -----------------------------
+media_muestral <- 42
+desv_estandar <- 6
+n <- 64
+nivel_confianza <- 0.95
+
+# -----------------------------
+# Cálculos
+# -----------------------------
+alpha <- 1 - nivel_confianza
+z <- qnorm(1 - alpha/2)
+error_estandar <- desv_estandar / sqrt(n)
+
+limite_inferior <- media_muestral - z * error_estandar
+limite_superior <- media_muestral + z * error_estandar
+
+# -----------------------------
+# Gráfica con ggplot2 (CON COLOR)
+# -----------------------------
+library(ggplot2)
+
+x <- seq(limite_inferior - 2, limite_superior + 2, length.out = 1000)
+y <- dnorm(x, mean = media_muestral, sd = error_estandar)
+
+datos <- data.frame(x = x, y = y)
+
+ggplot(datos, aes(x = x, y = y)) +
+  
+  # Curva principal
+  geom_line(color = "blue", size = 1.2) +
+  
+  # Área del intervalo de confianza
+  geom_area(
+    data = subset(datos, x >= limite_inferior & x <= limite_superior),
+    fill = "skyblue",
+    alpha = 0.5
+  ) +
+  
+  # Línea de la media
+  geom_vline(xintercept = media_muestral, 
+             color = "red", 
+             linetype = "dashed", 
+             size = 1) +
+  
+  # Límites del intervalo
+  geom_vline(xintercept = limite_inferior, 
+             color = "darkgreen", 
+             linetype = "dotted", 
+             size = 1) +
+  
+  geom_vline(xintercept = limite_superior, 
+             color = "darkgreen", 
+             linetype = "dotted", 
+             size = 1) +
+  
+  labs(
+    title = "Intervalo de Confianza del 95%",
+    subtitle = "Tiempo promedio de atención en ventanilla",
+    x = "Tiempo (minutos)",
+    y = "Densidad"
+  ) +
+  
+  theme_minimal()
+```
+
+
+# .Media con varianza desconocida 
+
+**Ejercicio:**
+
+Un analista del sector público desea estimar el salario promedio mensual de contratistas en una entidad estatal. Se toma una muestra de **12 contratistas**, con los siguientes salarios (en miles de pesos):
+
+3200, 3500, 3300, 3400, 3600, 3550, 3450, 3350, 3250, 3100, 3700, 3600
+
+Calcule el **intervalo de confianza al 95%** para la media poblacional.
+
+**Fórmula:**
+$$[
+\bar{x} \pm t_{(\alpha/2, n-1)} \frac{s}{\sqrt{n}}
+]$$
+
+```{r}
+# Datos
+datos <- c(3200, 3500, 3300, 3400, 3600, 3550, 3450, 3350, 3250, 3100, 3700, 3600)
+n <- length(datos)
+media <- mean(datos)
+s <- sd(datos)
+alpha <- 0.05
+
+# Valor crítico t
+t <- qt(1 - alpha/2, df = n - 1)
+
+# Intervalo de confianza
+li <- media - t * (s / sqrt(n))
+ls <- media + t * (s / sqrt(n))
+
+# Resultado
+cat("Intervalo de confianza (95%): [", li, ",", ls, "]\n")
+```
+
+**Resultado esperado (aprox):**
+Intervalo: **[3305 , 3562]**
+
+**Interpretación:**
+Con un 95% de confianza, el salario promedio real de los contratistas está entre **3.305.000 y 3.562.000 pesos**.
+
+
+**Grafica**
+
+```{r}
+# -----------------------------
+# Datos del ejercicio
+# -----------------------------
+salarios <- c(3200, 3500, 3300, 3400, 3600, 3550, 
+              3450, 3350, 3250, 3100, 3700, 3600)
+
+n <- length(salarios)
+media <- mean(salarios)
+desv <- sd(salarios)
+nivel_confianza <- 0.95
+
+# -----------------------------
+# Cálculos (t de Student)
+# -----------------------------
+alpha <- 1 - nivel_confianza
+gl <- n - 1
+t_critico <- qt(1 - alpha/2, df = gl)
+
+error_estandar <- desv / sqrt(n)
+
+limite_inferior <- media - t_critico * error_estandar
+limite_superior <- media + t_critico * error_estandar
+
+# Mostrar resultados
+cat("Media:", media, "\n")
+cat("Desviación estándar:", desv, "\n")
+cat("Error estándar:", error_estandar, "\n")
+cat("Límite inferior:", limite_inferior, "\n")
+cat("Límite superior:", limite_superior, "\n")
+
+# -----------------------------
+# Gráfica con ggplot2 (CORRECTA)
+# -----------------------------
+library(ggplot2)
+
+# Rango adecuado
+x <- seq(media - 4*error_estandar, media + 4*error_estandar, length.out = 1000)
+
+# Densidad t ajustada correctamente
+y <- dt((x - media)/error_estandar, df = gl) / error_estandar
+
+datos <- data.frame(x = x, y = y)
+
+ggplot(datos, aes(x = x, y = y)) +
+  
+  # Curva t
+  geom_line(color = "blue", size = 1.2) +
+  
+  # Área del intervalo
+  geom_area(
+    data = subset(datos, x >= limite_inferior & x <= limite_superior),
+    fill = "skyblue",
+    alpha = 0.5
+  ) +
+  
+  # Media
+  geom_vline(xintercept = media,
+             color = "red",
+             linetype = "dashed",
+             size = 1) +
+  
+  # Límites del IC
+  geom_vline(xintercept = limite_inferior,
+             color = "darkgreen",
+             linetype = "dotted",
+             size = 1) +
+  
+  geom_vline(xintercept = limite_superior,
+             color = "darkgreen",
+             linetype = "dotted",
+             size = 1) +
+  
+  labs(
+    title = "Intervalo de Confianza del 95% (t de Student)",
+    subtitle = "Salario promedio de contratistas",
+    x = "Salario (miles de pesos)",
+    y = "Densidad"
+  ) +
+  
+  theme_minimal()
+```
+
+
+# .Proporción poblacional 
+
+
+**Ejercicio:**
+
+Una gobernación realiza una encuesta para medir la satisfacción ciudadana con un servicio digital. De **400 ciudadanos**, **280 afirmaron estar satisfechos**.
+
+Calcule el **intervalo de confianza al 95%** para la proporción de ciudadanos satisfechos.
+
+**Fórmula:**
+$$[
+\hat{p} \pm z_{\alpha/2} \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}
+]$$
+
+```{r}
+# Datos
+n <- 400
+exitos <- 280
+p_hat <- exitos / n
+alpha <- 0.05
+
+# Valor crítico Z
+z <- qnorm(1 - alpha/2)
+
+# Intervalo de confianza
+li <- p_hat - z * sqrt((p_hat * (1 - p_hat)) / n)
+ls <- p_hat + z * sqrt((p_hat * (1 - p_hat)) / n)
+
+# Resultado
+cat("Intervalo de confianza (95%): [", li, ",", ls, "]\n")
+```
+
+**Resultado esperado (aprox):**
+Intervalo: **[0.655 , 0.745]**
+
+**Interpretación:**
+Con un 95% de confianza, entre el **65.5% y 74.5%** de la población está satisfecha con el servicio.
+
+**Grafica**
+
+```{r}
+# -----------------------------
+# Datos del ejercicio
+# -----------------------------
+n <- 400
+exitos <- 280
+
+proporcion <- exitos / n
+nivel_confianza <- 0.95
+
+# -----------------------------
+# Cálculos
+# -----------------------------
+alpha <- 1 - nivel_confianza
+z <- qnorm(1 - alpha/2)
+
+error_estandar <- sqrt(proporcion * (1 - proporcion) / n)
+
+limite_inferior <- proporcion - z * error_estandar
+limite_superior <- proporcion + z * error_estandar
+
+# Mostrar resultados
+cat("Proporción:", proporcion, "\n")
+cat("Error estándar:", error_estandar, "\n")
+cat("Límite inferior:", limite_inferior, "\n")
+cat("Límite superior:", limite_superior, "\n")
+
+# -----------------------------
+# Gráfica con ggplot2
+# -----------------------------
+library(ggplot2)
+
+# Rango de valores
+x <- seq(proporcion - 4*error_estandar, 
+         proporcion + 4*error_estandar, 
+         length.out = 1000)
+
+# Distribución normal aproximada
+y <- dnorm(x, mean = proporcion, sd = error_estandar)
+
+datos <- data.frame(x = x, y = y)
+
+ggplot(datos, aes(x = x, y = y)) +
+  
+  # Curva normal
+  geom_line(color = "blue", size = 1.2) +
+  
+  # Área del intervalo
+  geom_area(
+    data = subset(datos, x >= limite_inferior & x <= limite_superior),
+    fill = "skyblue",
+    alpha = 0.5
+  ) +
+  
+  # Línea de la proporción
+  geom_vline(xintercept = proporcion,
+             color = "red",
+             linetype = "dashed",
+             size = 1) +
+  
+  # Límites del IC
+  geom_vline(xintercept = limite_inferior,
+             color = "darkgreen",
+             linetype = "dotted",
+             size = 1) +
+  
+  geom_vline(xintercept = limite_superior,
+             color = "darkgreen",
+             linetype = "dotted",
+             size = 1) +
+  
+  labs(
+    title = "Intervalo de Confianza del 95% para una Proporción",
+    subtitle = "Satisfacción ciudadana",
+    x = "Proporción",
+    y = "Densidad"
+  ) +
+  
+  theme_minimal()
+```
+
+
+# .Varianza poblacional 
+
+**Ejercicio:**
+
+Un organismo de control evalúa la variabilidad en los tiempos (en días) de respuesta a solicitudes ciudadanas. Se toma una muestra de **20 solicitudes** y se obtiene una **varianza muestral de 16 días²**.
+
+Suponiendo normalidad, calcule el **intervalo de confianza al 95% para la varianza poblacional**.
+
+**Fórmulas:**
+$$[
+L_i = \frac{(n-1)s^2}{\chi^2_{\alpha/2}}
+]
+[
+L_s = \frac{(n-1)s^2}{\chi^2_{1-\alpha/2}}
+]$$
+
+```{r}
+# Datos
+n <- 20
+s2 <- 16
+alpha <- 0.05
+
+# Valores chi-cuadrado
+chi_inf <- qchisq(alpha/2, df = n - 1)        # pequeño
+chi_sup <- qchisq(1 - alpha/2, df = n - 1)    # grande
+
+# Intervalo CORRECTO
+li <- ((n - 1) * s2) / chi_sup
+ls <- ((n - 1) * s2) / chi_inf
+
+cat("Intervalo correcto:", li, "-", ls)
+```
+
+**Resultado esperado (aprox):**
+Intervalo: **[9.2 , 32.5]**
+
+**Interpretación:**
+Con un 95% de confianza, la variabilidad real en los tiempos de respuesta está entre **9.2 y 32.5 días²**.
+
+**Grafica**
+
+```{r}
+# -----------------------------
+# Datos del ejercicio
+# -----------------------------
+n <- 20
+var_muestral <- 16
+nivel_confianza <- 0.95
+
+# -----------------------------
+# Cálculos (Chi-cuadrado)
+# -----------------------------
+alpha <- 1 - nivel_confianza
+gl <- n - 1
+
+chi_inf <- qchisq(alpha/2, df = gl)
+chi_sup <- qchisq(1 - alpha/2, df = gl)
+
+limite_inferior <- (gl * var_muestral) / chi_sup
+limite_superior <- (gl * var_muestral) / chi_inf
+
+# Mostrar resultados
+cat("Límite inferior:", limite_inferior, "\n")
+cat("Límite superior:", limite_superior, "\n")
+
+# -----------------------------
+# Gráfica con ggplot2
+# -----------------------------
+library(ggplot2)
+
+# Rango de valores
+x <- seq(0, limite_superior * 1.5, length.out = 1000)
+
+# Densidad chi-cuadrado (reescalada a varianza)
+y <- dchisq((x * gl) / var_muestral, df = gl) * (gl / var_muestral)
+
+datos <- data.frame(x = x, y = y)
+
+ggplot(datos, aes(x = x, y = y)) +
+  
+  # Curva chi-cuadrado
+  geom_line(color = "blue", size = 1.2) +
+  
+  # Área del intervalo
+  geom_area(
+    data = subset(datos, x >= limite_inferior & x <= limite_superior),
+    fill = "skyblue",
+    alpha = 0.5
+  ) +
+  
+  # Límites del IC
+  geom_vline(xintercept = limite_inferior,
+             color = "darkgreen",
+             linetype = "dotted",
+             size = 1) +
+  
+  geom_vline(xintercept = limite_superior,
+             color = "darkgreen",
+             linetype = "dotted",
+             size = 1) +
+  
+  labs(
+    title = "Intervalo de Confianza del 95% para la Varianza",
+    subtitle = "Tiempos de respuesta (días²)",
+    x = "Varianza",
+    y = "Densidad"
+  ) +
+  
+  theme_minimal()
+```
+
+
+
+
+# .Diferencia de medias (Varianzas Conocidas)
+
+ **Ejercicio**
+
+El Ministerio de Salud desea comparar el tiempo promedio (en minutos) de atención en dos hospitales públicos.
+
+* Hospital A: media = 55 minutos, varianza conocida = 36
+* Hospital B: media = 50 minutos, varianza conocida = 25
+* Tamaños: n₁ = 40, n₂ = 35
+
+Calcular el **intervalo de confianza al 95%** para $$( \mu_1 - \mu_2 )$$
+
+**Fórmula**
+
+$$\bar{x}_1 - \bar{x}*2 \pm z*{\alpha/2} \sqrt{\frac{\sigma_1^2}{n_1} + \frac{\sigma_2^2}{n_2}}$$
+
+
+```{r}
+
+# Datos
+x1 <- 55
+x2 <- 50
+sigma1 <- 6
+sigma2 <- 5
+n1 <- 40
+n2 <- 35
+alpha <- 0.05
+
+# Z crítico
+z <- qnorm(1 - alpha/2)
+
+# Intervalo
+li <- (x1 - x2) - z * sqrt((sigma1^2/n1) + (sigma2^2/n2))
+ls <- (x1 - x2) + z * sqrt((sigma1^2/n1) + (sigma2^2/n2))
+
+cat("IC 95%:", round(li,2), "-", round(ls,2))
+```
+
+**Interpretación:**
+
+Con un nivel de confianza del 95%, se estima que la diferencia en los tiempos promedio de atención entre el Hospital A y el Hospital B se encuentra dentro del intervalo calculado.
+
+Dado que el intervalo no contiene el valor cero, se concluye que existe una diferencia significativa entre ambos hospitales.
+
+En particular, el Hospital A presenta mayores tiempos de atención, lo que sugiere una menor eficiencia en comparación con el Hospital B.
+
+**Grafica**
+```{r}
+# -----------------------------
+# Datos
+# -----------------------------
+x1 <- 55
+x2 <- 50
+sigma1 <- 6
+sigma2 <- 5
+n1 <- 40
+n2 <- 35
+alpha <- 0.05
+
+# -----------------------------
+# Cálculo
+# -----------------------------
+z <- qnorm(1 - alpha/2)
+
+diff <- x1 - x2
+error <- sqrt((sigma1^2/n1) + (sigma2^2/n2))
+
+li <- diff - z * error
+ls <- diff + z * error
+
+cat("IC 95%:", round(li,2), "-", round(ls,2), "\n")
+
+# -----------------------------
+# Gráfica
+# -----------------------------
+library(ggplot2)
+
+x <- seq(diff - 4*error, diff + 4*error, length.out = 1000)
+y <- dnorm(x, mean = diff, sd = error)
+
+datos <- data.frame(x, y)
+
+ggplot(datos, aes(x, y)) +
+  geom_line(color = "blue", size = 1.2) +
+  geom_area(data = subset(datos, x >= li & x <= ls),
+            fill = "skyblue", alpha = 0.5) +
+  geom_vline(xintercept = diff, color = "red", linetype = "dashed") +
+  geom_vline(xintercept = li, color = "darkgreen", linetype = "dotted") +
+  geom_vline(xintercept = ls, color = "darkgreen", linetype = "dotted") +
+  labs(title = "IC 95% Diferencia de Medias (Z)",
+       x = "Diferencia de medias", y = "Densidad") +
+  theme_minimal()
+```
+
+
+
+# .Diferencia de medias (Varianzas iguales Desconocidas)
+
+
+**Ejercicio**
+
+La Gobernación de un departamento desea comparar el tiempo promedio de atención de solicitudes ciudadanas entre dos oficinas públicas:
+
+**Oficina A: Atención presencial tradicional.**
+
+**Oficina B: Atención mediante plataforma digital.**
+
+Se tomó una muestra independiente de funcionarios en cada oficina y se registró el tiempo promedio de respuesta (en minutos).
+
+Antes de construir el intervalo de confianza para la diferencia de medias, se debe verificar si las varianzas poblacionales pueden considerarse iguales o distintas mediante un intervalo para el cociente de varianzas.
+
+Datos:
+
+```{r}
+A <- c(45, 50, 48, 52, 47, 49, 51, 46)
+B <- c(38, 42, 40, 39, 41, 37, 43, 40)
+```
+
+
+
+Calcular el **IC 95% para la diferencia de medias** suponiendo **varianzas iguales**.
+
+ **Fórmula**
+
+$$\bar{x}_1 - \bar{x}*2 \pm t*{\alpha/2,,n_1+n_2-2} \cdot S_p \sqrt{\frac{1}{n_1} + \frac{1}{n_2}}$$
+
+```{r}
+A <- c(45, 50, 48, 52, 47, 49, 51, 46)
+B <- c(38, 42, 40, 39, 41, 37, 43, 40)
+
+n1 <- length(A)
+n2 <- length(B)
+
+x1 <- mean(A)
+x2 <- mean(B)
+
+s1 <- var(A)
+s2 <- var(B)
+
+# Varianza combinada
+Sp <- sqrt(((n1 - 1)*s1 + (n2 - 1)*s2) / (n1 + n2 - 2))
+
+alpha <- 0.05
+t_val <- qt(1 - alpha/2, df = n1 + n2 - 2)
+
+li <- (x1 - x2) - t_val * Sp * sqrt(1/n1 + 1/n2)
+ls <- (x1 - x2) + t_val * Sp * sqrt(1/n1 + 1/n2)
+
+cat("IC 95%:", round(li,2), "-", round(ls,2))
+```
+
+**Interpretación:**
+
+Con un 95% de confianza, la diferencia en los tiempos promedio de atención entre la Oficina A (atención tradicional) y la Oficina B (plataforma digital) se encuentra dentro del intervalo obtenido.
+
+Como todo el intervalo es positivo, se concluye que la Oficina A tiene tiempos de respuesta mayores que la Oficina B.
+
+Esto indica que la plataforma digital mejora la eficiencia en la atención de solicitudes ciudadanas.
+
+**Grafica**
+```{r}
+A <- c(45, 50, 48, 52, 47, 49, 51, 46)
+B <- c(38, 42, 40, 39, 41, 37, 43, 40)
+
+n1 <- length(A)
+n2 <- length(B)
+
+x1 <- mean(A)
+x2 <- mean(B)
+
+s1 <- var(A)
+s2 <- var(B)
+
+# Varianza combinada
+Sp <- sqrt(((n1 - 1)*s1 + (n2 - 1)*s2) / (n1 + n2 - 2))
+
+alpha <- 0.05
+t_val <- qt(1 - alpha/2, df = n1 + n2 - 2)
+
+diff <- x1 - x2
+error <- Sp * sqrt(1/n1 + 1/n2)
+
+li <- diff - t_val * error
+ls <- diff + t_val * error
+
+cat("IC 95%:", round(li,2), "-", round(ls,2), "\n")
+
+# -----------------------------
+# Gráfica
+# -----------------------------
+library(ggplot2)
+
+x <- seq(diff - 4*error, diff + 4*error, length.out = 1000)
+y <- dt((x - diff)/error, df = n1+n2-2) / error
+
+datos <- data.frame(x, y)
+
+ggplot(datos, aes(x, y)) +
+  geom_line(color = "blue", size = 1.2) +
+  geom_area(data = subset(datos, x >= li & x <= ls),
+            fill = "skyblue", alpha = 0.5) +
+  geom_vline(xintercept = diff, color = "red", linetype = "dashed") +
+  geom_vline(xintercept = li, color = "darkgreen", linetype = "dotted") +
+  geom_vline(xintercept = ls, color = "darkgreen", linetype = "dotted") +
+  labs(title = "IC 95% Diferencia de Medias (Varianzas iguales)",
+       x = "Diferencia de medias", y = "Densidad") +
+  theme_minimal()
+```
+
+
+# .Diferencia de medias (Varianzas Desiguales)
+
+
+**Ejercicio**
+
+Un organismo nacional desea comparar los tiempos de respuesta (en minutos) de solicitudes ciudadanas entre dos municipios:
+
+Municipio A
+Municipio B
+
+Se toman muestras independientes de cada municipio:
+
+Municipio A:
+60, 62, 58, 65, 63, 61
+Municipio B:
+45, 50, 48, 47, 49, 46, 44
+
+Se desea construir un intervalo de confianza del 95% para la diferencia de medias $(μA−μB)$, sin asumir igualdad de varianzas.
+Datos:
+```{r}
+A <- c(60, 62, 58, 65, 63, 61)
+B <- c(45, 50, 48, 47, 49, 46, 44)
+```
+
+
+Calcular el **IC 95% para la diferencia de medias** sin asumir igualdad de varianzas.
+
+ **Fórmula**
+
+$$\bar{x}_1 - \bar{x}*2 \pm t*{\alpha/2,,\nu} \sqrt{\frac{S_1^2}{n_1} + \frac{S_2^2}{n_2}}$$
+
+```{r}
+A <- c(60, 62, 58, 65, 63, 61)
+B <- c(45, 50, 48, 47, 49, 46, 44)
+
+n1 <- length(A)
+n2 <- length(B)
+
+x1 <- mean(A)
+x2 <- mean(B)
+
+s1 <- var(A)
+s2 <- var(B)
+
+alpha <- 0.05
+
+# Grados de libertad (Welch)
+num <- (s1/n1 + s2/n2)^2
+den <- ((s1/n1)^2 / (n1 - 1)) + ((s2/n2)^2 / (n2 - 1))
+v <- num / den
+
+# t crítico
+t_val <- qt(1 - alpha/2, df = v)
+
+# Intervalo
+li <- (x1 - x2) - t_val * sqrt(s1/n1 + s2/n2)
+ls <- (x1 - x2) + t_val * sqrt(s1/n1 + s2/n2)
+
+cat("IC 95%:", round(li,2), "-", round(ls,2))
+```
+
+**Interpretación:**
+
+Con un nivel de confianza del 95%, la diferencia en los tiempos promedio de respuesta entre el Municipio A y el Municipio B se encuentra dentro del intervalo estimado.
+
+Dado que el intervalo es completamente positivo, existe evidencia estadística de que el Municipio A presenta tiempos de respuesta significativamente mayores que el Municipio B.
+
+Por lo tanto, se concluye que el Municipio B es más eficiente en la gestión de solicitudes ciudadanas.
+
+**Grafica**
+```{r}
+A <- c(60, 62, 58, 65, 63, 61)
+B <- c(45, 50, 48, 47, 49, 46, 44)
+
+n1 <- length(A)
+n2 <- length(B)
+
+x1 <- mean(A)
+x2 <- mean(B)
+
+s1 <- var(A)
+s2 <- var(B)
+
+alpha <- 0.05
+
+# Welch
+error <- sqrt(s1/n1 + s2/n2)
+
+num <- (s1/n1 + s2/n2)^2
+den <- ((s1/n1)^2 / (n1 - 1)) + ((s2/n2)^2 / (n2 - 1))
+v <- num / den
+
+t_val <- qt(1 - alpha/2, df = v)
+
+diff <- x1 - x2
+
+li <- diff - t_val * error
+ls <- diff + t_val * error
+
+cat("IC 95%:", round(li,2), "-", round(ls,2), "\n")
+
+# -----------------------------
+# Gráfica
+# -----------------------------
+library(ggplot2)
+
+x <- seq(diff - 4*error, diff + 4*error, length.out = 1000)
+y <- dt((x - diff)/error, df = v) / error
+
+datos <- data.frame(x, y)
+
+ggplot(datos, aes(x, y)) +
+  geom_line(color = "blue", size = 1.2) +
+  geom_area(data = subset(datos, x >= li & x <= ls),
+            fill = "skyblue", alpha = 0.5) +
+  geom_vline(xintercept = diff, color = "red", linetype = "dashed") +
+  geom_vline(xintercept = li, color = "darkgreen", linetype = "dotted") +
+  geom_vline(xintercept = ls, color = "darkgreen", linetype = "dotted") +
+  labs(title = "IC 95% Diferencia de Medias (Welch)",
+       x = "Diferencia de medias", y = "Densidad") +
+  theme_minimal()
+```
+
+
